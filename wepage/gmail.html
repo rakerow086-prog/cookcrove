@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — CooksCrobe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --c-bg: #E3E1DC;
+      --c-dark: #121212;
+      --c-red: #dc2626;
+      --font-display: 'Syncopate', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-family: var(--font-body); color: var(--c-dark); }
+    body { background: var(--c-dark); }
+
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 9000; opacity: 0.05; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--c-dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .loader-bar-wrap { width: 200px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+    .loader-bar { width: 0%; height: 100%; background: #fff; border-radius: 2px; }
+    .loader-text { font-family: var(--font-display); color: #fff; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 2rem; }
+
+    /* Nav */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 2rem; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(18,18,18,0.8); backdrop-filter: blur(10px);
+    }
+    .nav a, .nav button { color: #fff; }
+    .nav-logo { font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+    .nav-back { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; transition: opacity 0.3s; display: flex; align-items: center; gap: 0.5rem; }
+    .nav-back:hover { opacity: 0.6; }
+    .nav-back i { font-size: 0.65rem; }
+
+    /* Page */
+    .page { min-height: 100vh; position: relative; z-index: 20; background: var(--c-bg); }
+
+    /* Hero Banner */
+    .contact-hero {
+      height: 50vh; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .contact-hero img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; filter: brightness(0.5);
+    }
+    .contact-hero-content {
+      position: relative; z-index: 2; text-align: center; color: #fff;
+    }
+    .contact-hero-content h1 {
+      font-family: var(--font-display);
+      font-size: 8vw; font-weight: 700; line-height: 1;
+      opacity: 0; transform: translateY(40px);
+    }
+    .contact-hero-content p {
+      font-size: 0.85rem; font-weight: 300;
+      color: rgba(255,255,255,0.6); margin-top: 1.5rem;
+      letter-spacing: 0.05em; opacity: 0; transform: translateY(20px);
+    }
+
+    /* Form Section */
+    .contact-section { padding: 8rem 1.5rem; }
+    .contact-inner {
+      max-width: 900px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+    }
+    .contact-info-left .section-label {
+      font-size: 0.75rem; text-transform: uppercase;
+      letter-spacing: 0.1em; color: rgb(107 114 128);
+      margin-bottom: 2rem;
+    }
+    .contact-info-left h2 {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 400; line-height: 1.3;
+      margin-bottom: 2rem;
+    }
+    .contact-info-left p {
+      font-size: 1rem; font-weight: 300;
+      line-height: 1.7; color: rgb(75 85 99);
+      margin-bottom: 2rem;
+    }
+    .contact-detail {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .contact-detail-icon {
+      width: 44px; height: 44px;
+      background: var(--c-dark); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0;
+    }
+    .contact-detail-text { font-size: 0.95rem; color: rgb(75 85 99); line-height: 1.5; }
+    .contact-detail-text strong { color: var(--c-dark); font-weight: 600; display: block; margin-bottom: 0.15rem; }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 1.5rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .form-group label {
+      font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.1em; color: rgb(107 114 128); font-weight: 500;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 1rem 0; border: none; border-bottom: 1px solid rgb(0 0 0 / 0.15);
+      outline: none; font-family: var(--font-body); font-size: 1rem;
+      background: transparent; color: var(--c-dark);
+      transition: border-color 0.3s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-bottom-color: var(--c-dark);
+    }
+    .form-group textarea { resize: vertical; min-height: 120px; }
+    .form-group select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0 center; }
+    .form-group select option { background: var(--c-bg); color: var(--c-dark); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+
+    .submit-btn {
+      padding: 1.25rem 3rem; background: var(--c-dark); color: #fff;
+      border: none; cursor: pointer;
+      font-family: var(--font-display); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.15em;
+      transition: all 0.4s ease; align-self: flex-start;
+      margin-top: 1rem;
+    }
+    .submit-btn:hover { background: var(--c-red); transform: translateY(-2px); }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* Success State */
+    .form-success {
+      display: none; text-align: center; padding: 4rem 2rem;
+    }
+    .form-success.show { display: block; }
+    .form-success-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--c-green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 2rem;
+    }
+    .form-success h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;
+    }
+    .form-success p { font-size: 1rem; color: rgb(75 85 99); font-weight: 300; line-height: 1.6; margin-bottom: 2rem; }
+    .form-success a {
+      display: inline-block; padding: 1rem 2.5rem;
+      border: 1px solid rgb(0 0 0 / 0.2);
+      text-decoration: none; color: var(--c-dark);
+      font-family: var(--font-display); font-size: 0.65rem;
+      text-transform: uppercase; letter-spacing: 0.15em;
+      transition: all 0.3s;
+    }
+    .form-success a:hover { background: var(--c-dark); color: #fff; border-color: var(--c-dark); }
+
+    /* Bottom CTA */
+    .contact-bottom {
+      padding: 6rem 1.5rem; background: var(--c-dark); color: #fff; text-align: center;
+    }
+    .contact-bottom h2 {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 700; line-height: 1.3;
+    }
+    .contact-bottom p {
+      color: rgba(255,255,255,0.5); font-size: 1rem;
+      font-weight: 300; margin-top: 1rem;
+    }
+    .contact-bottom a {
+      display: inline-block; margin-top: 2rem;
+      padding: 1rem 2.5rem; border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; text-decoration: none;
+      font-family: var(--font-display); font-size: 0.65rem;
+      text-transform: uppercase; letter-spacing: 0.15em;
+      transition: all 0.4s ease;
+    }
+    .contact-bottom a:hover { background: #fff; color: var(--c-dark); border-color: #fff; }
+
+    /* Footer mini */
+    .contact-footer {
+      padding: 3rem 1.5rem; background: #111; text-align: center;
+    }
+    .contact-footer p {
+      font-size: 10px; color: rgb(55 65 81);
+    }
+    .contact-footer a {
+      color: rgba(255,255,255,0.4); text-decoration: none;
+      font-size: 0.8rem; display: block; margin-top: 0.75rem;
+      transition: color 0.3s;
+    }
+    .contact-footer a:hover { color: #fff; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 10000;
+      padding: 1rem 2rem; background: var(--c-dark); color: #fff;
+      font-size: 0.85rem; border-radius: 2px;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s ease; pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .contact-inner { gap: 4rem; }
+      .contact-info-left h2 { font-size: 2rem; }
+    }
+    @media (max-width: 768px) {
+      .contact-inner { grid-template-columns: 1fr; gap: 4rem; }
+      .contact-hero-content h1 { font-size: 12vw; }
+      .contact-section { padding: 5rem 1.5rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .contact-bottom h2 { font-size: 2rem; }
+    }
+    @media (max-width: 480px) {
+      .contact-hero { height: 40vh; }
+      .contact-hero-content h1 { font-size: 14vw; }
+      .contact-section { padding: 4rem 1rem; }
+      .contact-info-left h2 { font-size: 1.65rem; }
+      .submit-btn { width: 100%; text-align: center; }
+      .contact-bottom h2 { font-size: 1.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loader">
+    <div class="loader-text">CooksCrobe</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  </div>
+
+  <div class="noise-overlay"></div>
+  <div class="toast" id="toast"></div>
+
+  <nav class="nav">
+    <a href="index.html" class="nav-logo">CooksCrobe</a>
+    <a href="index.html" class="nav-back"><i class="fas fa-arrow-left"></i> Back to Home</a>
+  </nav>
+
+  <div class="page">
+
+    <section class="contact-hero">
+      <img src="https://picsum.photos/seed/contact-food-table/1920/1080.jpg" alt="Contact" />
+      <div class="contact-hero-content">
+        <h1>GET IN TOUCH</h1>
+        <p>We'd love to hear from you</p>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <div class="contact-inner">
+
+        <div class="contact-info-left">
+          <div class="section-label">Reach Out</div>
+          <h2>Have a question, recipe idea, or just want to say hello?</h2>
+          <p>Whether it's feedback about the site, a recipe request, a collaboration opportunity, or anything else — drop us a message and we'll get back to you as soon as possible.</p>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon"><i class="fas fa-envelope"></i></div>
+            <div class="contact-detail-text">
+              <strong>Email</strong>
+              randellrajkumar77@gmail.com
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon"><i class="fas fa-globe"></i></div>
+            <div class="contact-detail-text">
+              <strong>Website</strong>
+              cookscrope.netlify.app
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <div class="contact-detail-icon"><i class="fas fa-clock"></i></div>
+            <div class="contact-detail-text">
+              <strong>Response Time</strong>
+              Usually within 24 hours
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <form class="contact-form" id="contactForm" action="https://formspree.io/f/xwpkkvqj" method="POST">
+            <input type="hidden" name="_subject" value="New message from CooksCrobe contact page" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="first_name" required placeholder="John" />
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="last_name" required placeholder="Doe" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" required placeholder="john@example.com" />
+            </div>
+
+            <div class="form-group">
+              <label for="subject">Subject</label>
+              <select id="subject" name="subject" required>
+                <option value="" disabled selected>Choose a topic</option>
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Recipe Request">Recipe Request</option>
+                <option value="Feedback">Feedback</option>
+                <option value="Bug Report">Bug Report</option>
+                <option value="Collaboration">Collaboration</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" required placeholder="Tell us what's on your mind..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Send Message</button>
+          </form>
+
+          <div class="form-success" id="formSuccess">
+            <div class="form-success-icon"><i class="fas fa-check"></i></div>
+            <h3>MESSAGE SENT</h3>
+            <p>Thank you for reaching out! We've received your message and will get back to you within 24 hours.</p>
+            <a href="index.html">Back to Home</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="contact-bottom">
+      <h2>PREFER BROWSING?</h2>
+      <p>Head over to CooksCrobe and start exploring recipes right away.</p>
+      <a href="https://cookscrope.netlify.app" target="_blank">Visit CooksCrobe</a>
+    </section>
+
+  </div>
+
+  <footer class="contact-footer">
+    <p>© 2025 CooksCrobe. All rights reserved.</p>
+    <a href="mailto:randellrajkumar77@gmail.com">randellrajkumar77@gmail.com</a>
+  </footer>
+
+  <script>
+    // Loader
+    const loaderTl = gsap.timeline();
+    loaderTl
+      .to('.loader-bar', { width: '100%', duration: 1.2, ease: 'power2.inOut' })
+      .to('.loader-text', { y: -50, opacity: 0, duration: 0.4 }, '-=0.3')
+      .to('.loader', { yPercent: -100, duration: 0.8, ease: 'power4.inOut' })
+      .set('.loader', { display: 'none' });
+
+    // Hero text
+    gsap.to('.contact-hero-content h1', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out', delay: 1.4 });
+    gsap.to('.contact-hero-content p', { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 1.7 });
+
+    // Scroll animations
+    gsap.from('.contact-info-left', {
+      y: 60, opacity: 0, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.contact-section', start: 'top 70%' }
+    });
+    gsap.from('.contact-form', {
+      y: 60, opacity: 0, duration: 1, delay: 0.2, ease: 'power3.out',
+      scrollTrigger: { trigger: '.contact-section', start: 'top 70%' }
+    });
+    gsap.from('.contact-detail', {
+      x: -30, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.contact-detail', start: 'top 85%' }
+    });
+    gsap.from('.contact-bottom h2', {
+      y: 40, opacity: 0, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.contact-bottom', start: 'top 80%' }
+    });
+
+    // Form handling
+    const form = document.getElementById('contactForm');
+    const success = document.getElementById('formSuccess');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = form.querySelector('.submit-btn');
+      btn.textContent = 'SENDING...';
+      btn.style.pointerEvents = 'none';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+          form.style.display = 'none';
+          success.classList.add('show');
+          window.scrollTo({ top: success.offsetTop - 100, behavior: 'smooth' });
+        } else {
+          showToast('Something went wrong. Please try again.');
+          btn.textContent = 'SEND MESSAGE';
+          btn.style.pointerEvents = 'auto';
+        }
+      } catch (error) {
+        showToast('Network error. Please check your connection.');
+        btn.textContent = 'SEND MESSAGE';
+        btn.style.pointerEvents = 'auto';
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 4000);
+    }
+
+    // Smooth scroll for internal links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
+</body>
+</html>

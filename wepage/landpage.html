@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CooksCrobe — Discover, Cook, Savor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --c-bg: #E3E1DC;
+      --c-dark: #121212;
+      --c-red: #dc2626;
+      --font-display: 'Syncopate', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-family: var(--font-body); color: var(--c-dark); }
+    body { background: var(--c-dark); }
+
+    .loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--c-dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .loader-bar-wrap { width: 200px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+    .loader-bar { width: 0%; height: 100%; background: #fff; border-radius: 2px; }
+    .loader-text { font-family: var(--font-display); color: #fff; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 2rem; }
+
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 9000; opacity: 0.05; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .wrapper { position: relative; z-index: 20; background: var(--c-bg); margin-bottom: 100vh; box-shadow: 0 50px 100px rgba(0,0,0,0.5); }
+
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50; mix-blend-mode: difference;
+      padding: 2rem; display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav a, .nav span, .nav button { color: #fff; }
+    .nav-logo { font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+    .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+    .nav-links a { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; transition: opacity 0.3s; }
+    .nav-links a:hover { opacity: 0.6; }
+
+    .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75); }
+    .hero-text-wrap { position: relative; z-index: 2; text-align: center; mix-blend-mode: difference; color: #fff; }
+    .hero-text-wrap h1 { font-family: var(--font-display); font-size: 12vw; font-weight: 700; line-height: 1; overflow: hidden; }
+    .hero-text-wrap h1 .line { overflow: hidden; display: block; }
+    .hero-text-wrap h1 .line span { display: inline-block; transform: translateY(110%); }
+    .hero-fade { opacity: 0; margin-top: 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; }
+
+    .intro { padding: 8rem 1.5rem; }
+    .intro-inner { max-width: 1800px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .intro-left p { font-size: 1.5rem; font-weight: 300; line-height: 1.625; color: rgb(75 85 99); }
+    .intro-left p .word { display: inline-block; overflow: hidden; }
+    .intro-left p .word-inner { display: inline-block; transform: translateY(110%); }
+    .intro-right { display: flex; flex-direction: column; justify-content: center; gap: 2rem; }
+    .stat-item { border-top: 1px solid rgb(0 0 0 / 0.1); padding-top: 1.5rem; }
+    .stat-number { font-family: var(--font-display); font-size: 3rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgb(107 114 128); margin-top: 0.5rem; }
+
+    .section-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgb(107 114 128); margin-bottom: 3rem; }
+    .section-heading { font-family: var(--font-display); font-size: 3rem; font-weight: 400; line-height: 1.25; }
+
+    .features { padding: 8rem 1.5rem; background: #fff; }
+    .features-inner { max-width: 1800px; margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 4rem; }
+    .feature-card { border: 1px solid rgb(0 0 0 / 0.1); padding: 4rem; transition: background 0.4s ease; position: relative; overflow: hidden; }
+    .feature-card:hover { background: var(--c-dark); color: #fff; }
+    .feature-card:hover .feature-desc, .feature-card:hover .feature-label { color: rgba(255,255,255,0.5); }
+    .feature-card:hover .feature-icon { color: #fff; }
+    .feature-icon { font-size: 2rem; margin-bottom: 2rem; color: var(--c-dark); transition: color 0.4s ease; }
+    .feature-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
+    .feature-desc { font-size: 1rem; font-weight: 300; line-height: 1.625; color: rgb(75 85 99); transition: color 0.4s ease; }
+    .feature-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgb(107 114 128); margin-top: 2rem; transition: color 0.4s ease; }
+    .feature-card .feature-img { position: absolute; bottom: -20px; right: -20px; width: 200px; height: 200px; object-fit: cover; opacity: 0; transition: opacity 0.5s ease 0.1s; }
+    .feature-card:hover .feature-img { opacity: 0.2; }
+
+    .showcase { padding: 8rem 1.5rem; }
+    .showcase-inner { max-width: 1800px; margin: 0 auto; }
+    .showcase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 4rem; }
+    .showcase-card { position: relative; overflow: hidden; aspect-ratio: 4/5; cursor: pointer; }
+    .showcase-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.5s ease; }
+    .showcase-card:hover img { transform: scale(1.1); }
+    .showcase-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent 50%); display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; color: #fff; }
+    .showcase-card-tag { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(255,255,255,0.6); margin-bottom: 0.5rem; }
+    .showcase-card-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+    .showcase-card-time { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 0.5rem; }
+
+    .parallax-section { height: 80vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .parallax-bg { position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover; }
+    .parallax-content { position: relative; z-index: 2; text-align: center; color: #fff; }
+    .parallax-content h2 { font-family: var(--font-display); font-size: 8vw; font-weight: 700; line-height: 1; }
+    .parallax-content p { font-size: 1rem; font-weight: 300; color: rgba(255,255,255,0.6); margin-top: 1.5rem; letter-spacing: 0.05em; }
+
+    .how-it-works { padding: 8rem 1.5rem; background: #fff; }
+    .how-inner { max-width: 1800px; margin: 0 auto; }
+    .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 4rem; }
+    .how-step { padding: 3rem 2rem; border-right: 1px solid rgb(0 0 0 / 0.1); }
+    .how-step:last-child { border-right: none; }
+    .how-step-num { font-family: var(--font-display); font-size: 3rem; font-weight: 700; color: rgb(0 0 0 / 0.1); line-height: 1; margin-bottom: 2rem; }
+    .how-step-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; }
+    .how-step-desc { font-size: 0.95rem; font-weight: 300; line-height: 1.625; color: rgb(75 85 99); }
+
+    .marquee-section { padding: 4rem 0; overflow: hidden; }
+    .marquee-track { display: flex; white-space: nowrap; animation: marquee 20s linear infinite; }
+    .marquee-item { font-family: var(--font-display); font-size: 5rem; font-weight: 700; padding: 0 2rem; color: rgb(0 0 0 / 0.08); flex-shrink: 0; }
+    .marquee-item .dot { display: inline-block; width: 12px; height: 12px; background: var(--c-red); border-radius: 50%; margin: 0 2rem; vertical-align: middle; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    .newsletter { padding: 8rem 1.5rem; }
+    .newsletter-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+    .newsletter-form { display: flex; gap: 0; margin-top: 3rem; border: 1px solid rgb(0 0 0 / 0.2); }
+    .newsletter-form input { flex: 1; padding: 1.25rem 1.5rem; border: none; outline: none; font-family: var(--font-body); font-size: 0.95rem; background: transparent; }
+    .newsletter-form button { padding: 1.25rem 2.5rem; background: var(--c-dark); color: #fff; border: none; cursor: pointer; font-family: var(--font-display); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; transition: background 0.3s; }
+    .newsletter-form button:hover { background: var(--c-red); }
+
+    .cta-banner { padding: 6rem 1.5rem; background: var(--c-dark); color: #fff; text-align: center; }
+    .cta-banner h2 { font-family: var(--font-display); font-size: 3rem; font-weight: 700; line-height: 1.25; }
+    .cta-banner p { color: rgba(255,255,255,0.5); font-size: 1rem; font-weight: 300; margin-top: 1rem; max-width: 500px; margin-inline: auto; }
+    .cta-btn { display: inline-block; margin-top: 2.5rem; padding: 1.25rem 3rem; border: 1px solid rgba(255,255,255,0.2); color: #fff; text-decoration: none; font-family: var(--font-display); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; transition: all 0.4s ease; }
+    .cta-btn:hover { background: #fff; color: var(--c-dark); border-color: #fff; }
+
+    .footer { position: fixed; bottom: 0; left: 0; right: 0; height: 100vh; z-index: 1; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .footer-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.1; pointer-events: none; }
+    .footer-sticky { position: relative; z-index: 2; text-align: center; padding: 2rem; width: 100%; max-width: 1400px; margin: 0 auto; }
+    .footer-title { font-family: var(--font-display); font-size: 8vw; font-weight: 700; line-height: 1; margin-bottom: 2rem; }
+    .footer-links { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .footer-links a { color: #fff; text-decoration: none; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; transition: opacity 0.3s; }
+    .footer-links a:hover { opacity: 0.5; }
+    .footer-copy { font-size: 10px; color: rgb(55 65 81); }
+    .footer-email { color: rgba(255,255,255,0.4); font-size: 0.8rem; margin-top: 1rem; }
+    .footer-email a { color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.3s; }
+    .footer-email a:hover { color: #fff; }
+
+    .mobile-menu-btn { display: none; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 2rem; right: 2rem; z-index: 10000; padding: 1rem 2rem; background: var(--c-dark); color: #fff; font-size: 0.85rem; border-radius: 2px; transform: translateY(100px); opacity: 0; transition: all 0.4s ease; pointer-events: none; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1280px) {
+      .intro-inner { gap: 3rem; }
+      .intro-left p { font-size: 1.3rem; }
+      .feature-card { padding: 3rem; }
+      .how-step { padding: 2.5rem 1.5rem; }
+      .showcase-grid { gap: 1.5rem; }
+    }
+    @media (max-width: 1024px) {
+      .nav { padding: 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      .intro { padding: 6rem 1.5rem; }
+      .intro-inner { gap: 2.5rem; }
+      .intro-left p { font-size: 1.15rem; }
+      .stat-number { font-size: 2.5rem; }
+      .section-heading { font-size: 2.5rem; }
+      .features { padding: 6rem 1.5rem; }
+      .feature-card { padding: 2.5rem; }
+      .showcase { padding: 6rem 1.5rem; }
+      .showcase-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-it-works { padding: 6rem 1.5rem; }
+      .how-grid { grid-template-columns: repeat(2, 1fr); }
+      .how-step { border-right: none; border-bottom: 1px solid rgb(0 0 0 / 0.1); }
+      .how-step:nth-child(3), .how-step:nth-child(4) { border-bottom: none; }
+      .parallax-content h2 { font-size: 10vw; }
+      .newsletter { padding: 6rem 1.5rem; }
+      .cta-banner { padding: 5rem 1.5rem; }
+      .cta-banner h2 { font-size: 2.5rem; }
+      .marquee-item { font-size: 4rem; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: block; }
+      .hero-text-wrap h1 { font-size: 16vw; }
+      .intro-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .intro-left p { font-size: 1.15rem; }
+      .section-heading { font-size: 2rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { padding: 2.5rem; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .how-grid { grid-template-columns: 1fr; }
+      .how-step { border-right: none; border-bottom: 1px solid rgb(0 0 0 / 0.1); }
+      .how-step:last-child { border-bottom: none; }
+      .parallax-content h2 { font-size: 12vw; }
+      .cta-banner h2 { font-size: 2rem; }
+      .newsletter-form { flex-direction: column; }
+      .footer-title { font-size: 12vw; }
+      .footer-links { gap: 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .nav { padding: 1.25rem; }
+      .intro { padding: 5rem 1rem; }
+      .intro-left p { font-size: 1rem; }
+      .stat-number { font-size: 2rem; }
+      .features { padding: 5rem 1rem; }
+      .feature-card { padding: 2rem; }
+      .showcase { padding: 5rem 1rem; }
+      .how-it-works { padding: 5rem 1rem; }
+      .how-step { padding: 2rem 1rem; }
+      .section-heading { font-size: 1.65rem; }
+      .parallax-content h2 { font-size: 14vw; }
+      .newsletter { padding: 5rem 1rem; }
+      .cta-banner { padding: 4rem 1rem; }
+      .cta-banner h2 { font-size: 1.65rem; }
+      .cta-btn { padding: 1rem 2rem; }
+      .footer-links { gap: 1rem; flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loader">
+    <div class="loader-text">CooksCrobe</div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  </div>
+  <div class="noise-overlay"></div>
+  <div class="toast" id="toast"></div>
+
+  <nav class="nav">
+    <a href="#" class="nav-logo">CooksCrobe</a>
+    <div class="nav-links">
+      <a href="#intro">About</a>
+      <a href="#features">Features</a>
+      <a href="#recipes">Recipes</a>
+      <a href="#how">How It Works</a>
+      <a href="https://cookscrope.netlify.app" target="_blank">Explore</a>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+  </nav>
+
+  <div id="mobileMenu" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.95); flex-direction:column; align-items:center; justify-content:center; gap:2rem;">
+    <a href="#intro" style="color:#fff; text-decoration:none; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.1em; text-transform:uppercase;" class="mobile-link">About</a>
+    <a href="#features" style="color:#fff; text-decoration:none; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.1em; text-transform:uppercase;" class="mobile-link">Features</a>
+    <a href="#recipes" style="color:#fff; text-decoration:none; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.1em; text-transform:uppercase;" class="mobile-link">Recipes</a>
+    <a href="#how" style="color:#fff; text-decoration:none; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.1em; text-transform:uppercase;" class="mobile-link">How It Works</a>
+    <a href="https://cookscrope.netlify.app" target="_blank" style="color:#fff; text-decoration:none; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.1em; text-transform:uppercase;" class="mobile-link">Explore Site</a>
+    <a href="contact.html" style="color:#fff; text-decoration:none; font-family:var(--font-display); font-size:1.2rem; letter-spacing:0.1em; text-transform:uppercase;" class="mobile-link">Contact</a>
+    <button id="mobileMenuClose" style="position:absolute; top:2rem; right:2rem; background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer;"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="wrapper">
+    <section class="hero">
+      <img class="hero-img" src="https://picsum.photos/seed/cookscrobe-hero/1920/1080.jpg" alt="CooksCrobe Hero" />
+      <div class="hero-text-wrap">
+        <h1><span class="line"><span>COOK</span></span><span class="line"><span>SCROBE</span></span></h1>
+        <p class="hero-fade">Discover · Cook · Savor</p>
+      </div>
+    </section>
+
+    <section class="intro" id="intro">
+      <div class="intro-inner">
+        <div class="intro-left">
+          <div class="section-label">Who We Are</div>
+          <p>CooksCrobe is your personal culinary companion — a thoughtfully curated space where food lovers discover recipes that inspire, techniques that elevate, and flavors that linger. We believe cooking should be intuitive, joyful, and deeply personal.</p>
+        </div>
+        <div class="intro-right">
+          <div class="stat-item"><div class="stat-number" data-count="500">0</div><div class="stat-label">Curated Recipes</div></div>
+          <div class="stat-item"><div class="stat-number" data-count="50">0</div><div class="stat-label">Cuisine Categories</div></div>
+          <div class="stat-item"><div class="stat-number" data-count="12000">0</div><div class="stat-label">Home Cooks Joined</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="features-inner">
+        <div class="section-label">What We Offer</div>
+        <h2 class="section-heading">Everything you need<br/>to cook with confidence</h2>
+        <div class="features-grid">
+          <div class="feature-card"><div class="feature-icon"><i class="fas fa-search"></i></div><div class="feature-title">Smart Recipe Search</div><div class="feature-desc">Find the perfect recipe by ingredient, cuisine, cooking time, or dietary preference. Our intelligent search understands what you're craving.</div><div class="feature-label">Explore</div><img class="feature-img" src="https://picsum.photos/seed/search-food/400/400.jpg" alt="" /></div>
+          <div class="feature-card"><div class="feature-icon"><i class="fas fa-list-check"></i></div><div class="feature-title">Step-by-Step Guides</div><div class="feature-desc">Every recipe comes with clear, detailed instructions that walk you through each stage — from prep to plate, with no guesswork involved.</div><div class="feature-label">Learn</div><img class="feature-img" src="https://picsum.photos/seed/cooking-steps/400/400.jpg" alt="" /></div>
+          <div class="feature-card"><div class="feature-icon"><i class="fas fa-heart"></i></div><div class="feature-title">Save & Organize</div><div class="feature-desc">Build your personal recipe collection. Bookmark favorites, create custom categories, and always have your go-to dishes at your fingertips.</div><div class="feature-label">Collect</div><img class="feature-img" src="https://picsum.photos/seed/save-recipes/400/400.jpg" alt="" /></div>
+          <div class="feature-card"><div class="feature-icon"><i class="fas fa-users"></i></div><div class="feature-title">Community Driven</div><div class="feature-desc">Join a growing community of home cooks sharing tips, reviews, and their own recipe variations. Cooking is better together.</div><div class="feature-label">Connect</div><img class="feature-img" src="https://picsum.photos/seed/community-cook/400/400.jpg" alt="" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase" id="recipes">
+      <div class="showcase-inner">
+        <div class="section-label">Featured Recipes</div>
+        <h2 class="section-heading">Handpicked dishes<br/>to inspire your next meal</h2>
+        <div class="showcase-grid">
+          <div class="showcase-card"><img src="https://picsum.photos/seed/pasta-dish/800/1000.jpg" alt="Truffle Pasta" /><div class="showcase-card-overlay"><div class="showcase-card-tag">Italian</div><div class="showcase-card-title">Truffle Mushroom Pasta</div><div class="showcase-card-time"><i class="far fa-clock"></i> 35 min</div></div></div>
+          <div class="showcase-card"><img src="https://picsum.photos/seed/sushi-plate/800/1000.jpg" alt="Sushi Platter" /><div class="showcase-card-overlay"><div class="showcase-card-tag">Japanese</div><div class="showcase-card-title">Salmon Sushi Platter</div><div class="showcase-card-time"><i class="far fa-clock"></i> 50 min</div></div></div>
+          <div class="showcase-card"><img src="https://picsum.photos/seed/thai-curry/800/1000.jpg" alt="Thai Curry" /><div class="showcase-card-overlay"><div class="showcase-card-tag">Thai</div><div class="showcase-card-title">Green Curry with Basil</div><div class="showcase-card-time"><i class="far fa-clock"></i> 25 min</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="parallax-section">
+      <img class="parallax-bg" src="https://picsum.photos/seed/kitchen-wide/1920/1080.jpg" alt="Kitchen" />
+      <div class="parallax-content"><h2>TASTE THE<br/>DIFFERENCE</h2><p>Cooking is an art. We just make it accessible.</p></div>
+    </section>
+
+    <section class="how-it-works" id="how">
+      <div class="how-inner">
+        <div class="section-label">How It Works</div>
+        <h2 class="section-heading">From craving<br/>to creation in four steps</h2>
+        <div class="how-grid">
+          <div class="how-step"><div class="how-step-num">01</div><div class="how-step-title">Browse</div><div class="how-step-desc">Explore hundreds of recipes filtered by cuisine, time, difficulty, or what's in your fridge.</div></div>
+          <div class="how-step"><div class="how-step-num">02</div><div class="how-step-title">Select</div><div class="how-step-desc">Choose a recipe that speaks to you. Read reviews, check ingredients, and preview the process.</div></div>
+          <div class="how-step"><div class="how-step-num">03</div><div class="how-step-title">Cook</div><div class="how-step-desc">Follow the guided step-by-step instructions at your own pace. No experience required.</div></div>
+          <div class="how-step"><div class="how-step-num">04</div><div class="how-step-title">Share</div><div class="how-step-desc">Rate the recipe, share your creation, and save it to your collection for next time.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="marquee-section">
+      <div class="marquee-track">
+        <span class="marquee-item">RECIPES <span class="dot"></span></span><span class="marquee-item">FLAVORS <span class="dot"></span></span><span class="marquee-item">INSPIRATION <span class="dot"></span></span><span class="marquee-item">COMMUNITY <span class="dot"></span></span><span class="marquee-item">CULTURE <span class="dot"></span></span><span class="marquee-item">PASSION <span class="dot"></span></span><span class="marquee-item">RECIPES <span class="dot"></span></span><span class="marquee-item">FLAVORS <span class="dot"></span></span><span class="marquee-item">INSPIRATION <span class="dot"></span></span><span class="marquee-item">COMMUNITY <span class="dot"></span></span><span class="marquee-item">CULTURE <span class="dot"></span></span><span class="marquee-item">PASSION <span class="dot"></span></span>
+      </div>
+    </section>
+
+    <section class="newsletter">
+      <div class="newsletter-inner">
+        <div class="section-label">Stay Updated</div>
+        <h2 class="section-heading">Get weekly recipes<br/>delivered to your inbox</h2>
+        <form class="newsletter-form" id="newsletterForm"><input type="email" placeholder="Enter your email address" required /><button type="submit">Subscribe</button></form>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <h2>READY TO START<br/>COOKING?</h2>
+      <p>Your next favorite recipe is waiting. Dive in and discover what CooksCrobe has to offer.</p>
+      <a href="https://cookscrope.netlify.app" target="_blank" class="cta-btn">Visit CooksCrobe</a>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <img class="footer-bg" src="https://picsum.photos/seed/footer-food/1920/1080.jpg" alt="" />
+    <div class="footer-sticky">
+      <div class="footer-title">COOKSCROBE</div>
+      <div class="footer-links">
+        <a href="#intro">About</a>
+        <a href="#features">Features</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#how">How It Works</a>
+        <a href="https://cookscrope.netlify.app" target="_blank">Explore</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-email">
+        <a href="contact.html">randellrajkumar77@gmail.com</a>
+      </div>
+      <div class="footer-copy" style="margin-top: 3rem;">© 2025 CooksCrobe. All rights reserved. Designed with <i class="fas fa-heart" style="color: var(--c-red);"></i></div>
+    </div>
+  </footer>
+
+  <script>
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuClose = document.getElementById('mobileMenuClose');
+    mobileMenuBtn.addEventListener('click', () => { mobileMenu.style.display = 'flex'; });
+    mobileMenuClose.addEventListener('click', () => { mobileMenu.style.display = 'none'; });
+    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => { mobileMenu.style.display = 'none'; }));
+    document.getElementById('newsletterForm').addEventListener('submit', function(e) { e.preventDefault(); showToast('Thanks for subscribing! 🎉'); this.reset(); });
+
+    const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), direction: 'vertical', smooth: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    const loaderTl = gsap.timeline();
+    loaderTl.to('.loader-bar', { width: '100%', duration: 1.5, ease: 'power2.inOut' }).to('.loader-text', { y: -50, opacity: 0, duration: 0.5 }, '-=0.3').to('.loader', { yPercent: -100, duration: 1, ease: 'power4.inOut' }).set('.loader', { display: 'none' });
+    gsap.to('.hero-text-wrap h1 .line span', { y: 0, stagger: 0.1, duration: 1.5, ease: 'power4.out', delay: 1.8 });
+    gsap.to('.hero-fade', { opacity: 1, duration: 1, delay: 2.5 });
+    gsap.to('.hero-img', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    const introP = document.querySelector('.intro-left p');
+    const words = introP.textContent.trim().split(/\s+/);
+    introP.innerHTML = words.map(w => `<span class="word"><span class="word-inner">${w}</span></span>`).join(' ');
+    gsap.to('.intro-left .word-inner', { y: '0%', duration: 1, ease: 'power3.out', stagger: 0.02, scrollTrigger: { trigger: '.intro', start: 'top 80%' } });
+
+    document.querySelectorAll('.stat-number').forEach(el => {
+      const target = parseInt(el.dataset.count);
+      gsap.to(el, { innerText: target, duration: 2, ease: 'power2.out', snap: { innerText: 1 }, scrollTrigger: { trigger: el, start: 'top 85%' },
+        onUpdate() { const val = Math.round(parseFloat(el.innerText)); el.innerText = target >= 1000 ? (val / 1000).toFixed(val === target ? 0 : 1) + 'K+' : val + '+'; },
+        onComplete() { el.innerText = target >= 1000 ? (target / 1000) + 'K+' : target + '+'; }
+      });
+    });
+
+    gsap.from('.feature-card', { y: 60, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.features-grid', start: 'top 80%' } });
+    gsap.from('.showcase-card', { y: 80, opacity: 0, duration: 1, stagger: 0.2, ease: 'power3.out', scrollTrigger: { trigger: '.showcase-grid', start: 'top 80%' } });
+    gsap.to('.parallax-bg', { yPercent: 20, ease: 'none', scrollTrigger: { trigger: '.parallax-section', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.from('.how-step', { y: 40, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '.how-grid', start: 'top 80%' } });
+    gsap.from('.cta-banner h2', { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.cta-banner', start: 'top 80%' } });
+    gsap.from('.cta-banner p', { y: 30, opacity: 0, duration: 1, delay: 0.2, ease: 'power3.out', scrollTrigger: { trigger: '.cta-banner', start: 'top 80%' } });
+    gsap.from('.cta-btn', { y: 20, opacity: 0, duration: 1, delay: 0.4, ease: 'power3.out', scrollTrigger: { trigger: '.cta-banner', start: 'top 80%' } });
+    gsap.from('.newsletter-inner', { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.newsletter', start: 'top 80%' } });
+    document.querySelectorAll('.section-heading').forEach(h => { gsap.from(h, { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 85%' } }); });
+    document.querySelectorAll('.section-label').forEach(l => { gsap.from(l, { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 85%' } }); });
+
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => { const target = document.querySelector(a.getAttribute('href')); if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: 0, duration: 1.5 }); } });
+    });
+  </script>
+</body>
+</html>
